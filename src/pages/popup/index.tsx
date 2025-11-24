@@ -1,14 +1,101 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import '@pages/popup/index.css';
-import '@assets/styles/tailwind.css';
-import Popup from '@pages/popup/Popup';
+/**
+ * Popup UI Controller
+ * Manages user interactions and UI state
+ */
 
-function init() {
-  const rootContainer = document.querySelector("#__root");
-  if (!rootContainer) throw new Error("Can't find Popup root element");
-  const root = createRoot(rootContainer);
-  root.render(<Popup />);
+interface PopupResponse {
+  success: boolean;
+  error?: string;
+  windowId?: number;
 }
 
-init();
+(function (): void {
+  "use strict";
+
+  /**
+   * Initialize popup
+   */
+  function init(): void {
+    // DOM Elements
+    const captureBtn = document.getElementById(
+      "captureBtn"
+    ) as HTMLButtonElement;
+    const status = document.getElementById("status") as HTMLElement;
+
+    if (!captureBtn || !status) {
+      console.error("Required elements not found");
+      return;
+    }
+
+    setupEventListeners(captureBtn, status);
+  }
+
+  /**
+   * Setup all event listeners
+   */
+  function setupEventListeners(
+    captureBtn: HTMLButtonElement,
+    status: HTMLElement
+  ): void {
+    captureBtn.addEventListener("click", () =>
+      handleCaptureClick(captureBtn, status)
+    );
+  }
+
+  /**
+   * Handle capture button click
+   */
+  async function handleCaptureClick(
+    captureBtn: HTMLButtonElement,
+    status: HTMLElement
+  ): Promise<void> {
+    try {
+      updateStatus(status, "Opening popout window...", "loading");
+      captureBtn.disabled = true;
+
+      // Request video popout from background
+      const response: PopupResponse = await chrome.runtime.sendMessage({
+        action: "popoutVideo",
+      });
+
+      if (response.success) {
+        updateStatus(status, "Video popped out ✓", "active");
+
+        // Close the popup after a short delay
+        setTimeout(() => {
+          window.close();
+        }, 1000);
+      } else {
+        throw new Error(response.error || "Failed to popout video");
+      }
+    } catch (error: unknown) {
+      console.error("Popout error:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
+      updateStatus(status, `Error: ${errorMessage}`, "error");
+      captureBtn.disabled = false;
+    }
+  }
+
+  /**
+   * Update status message
+   */
+  function updateStatus(
+    status: HTMLElement,
+    message: string,
+    type: string = ""
+  ) {
+    status.textContent = message;
+    status.className = "status";
+    if (type) {
+      status.classList.add(type);
+    }
+  }
+
+  // Initialize on load
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

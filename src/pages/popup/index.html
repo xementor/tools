@@ -1,12 +1,33 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8" />
-        <title>Popup</title>
-    </head>
-
-    <body>
-        <div id="__root"></div>
-        <script type="module" src="./index.tsx"></script>
-    </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Notes & Video Popout</title>
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🎬 Video Popout</h2>
+    </div>
+    
+    <div id="status" class="status">Click to popout video from current page</div>
+    
+    <button id="captureBtn" class="capture-btn">
+      📺 Popout Video
+    </button>
+    
+    <div style="margin-top: 16px; padding: 12px; background: white; border-radius: 8px; font-size: 12px; color: #666;">
+      <strong>How it works:</strong>
+      <ul style="margin: 8px 0 0 20px; line-height: 1.6;">
+        <li>Opens current page in floating window</li>
+        <li>Video stays on original page with placeholder</li>
+        <li>Click "Return to Page" to restore</li>
+      </ul>
+    </div>
+  </div>
+  
+  <script type="module" src="./index.tsx"></script>
+</body>
 </html>
